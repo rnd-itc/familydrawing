@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ציור משפחתי</title>
+  <style>
+    :root{
+      --teal:#0F766E;
+      --pink:#9D174D;
+      --blue:#1E3A8A;
+      --yellow:#A16207;
+      --cream:#FFFDF7;
+      --dark:#0F172A;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{width:100%;min-height:100%;overflow-x:hidden;overflow-y:auto}
+    body{
+      margin:0;
+      font-family:Arial,sans-serif;
+      direction:rtl;
+      background:linear-gradient(180deg,#0F766E 0%,#1E3A8A 48%,#9D174D 100%);
+      color:#fff;
+    }
+    .app{
+      max-width:560px;
+      margin:0 auto;
+      min-height:100vh;
+      padding:16px;
+      display:flex;
+      flex-direction:column;
+      gap:16px;
+    }
+    .glass{
+      border-radius:30px;
+      background:rgba(255,255,255,.12);
+      backdrop-filter:blur(10px);
+      box-shadow:0 16px 40px rgba(0,0,0,.18);
+      padding:18px;
+    }
+    .header-top{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      border-radius:999px;
+      background:rgba(255,255,255,.15);
+      padding:8px 14px;
+      font-size:14px;
+      font-weight:700;
+      margin-bottom:10px;
+    }
+    h1{margin:0;font-size:2.2rem;line-height:1.15}
+    .header-text{
+      margin-top:10px;
+      font-size:18px;
+      line-height:1.8;
+      color:rgba(255,255,255,.94);
+    }
+    .hero{
+      border-radius:24px;
+      background:rgba(255,255,255,.15);
+      padding:10px 14px;
+      font-size:3rem;
+      box-shadow:0 8px 18px rgba(0,0,0,.14);
+      flex-shrink:0;
+    }
+    .main-panel{
+      border-radius:30px;
+      background:var(--cream);
+      color:var(--dark);
+      box-shadow:0 18px 36px rgba(0,0,0,.18);
+      padding:18px;
+    }
+    .card{
+      border-radius:24px;
+      background:#fff;
+      padding:18px;
+      box-shadow:0 4px 12px rgba(0,0,0,.05);
+      margin-bottom:16px;
+    }
+    .soft-card{
+      border-radius:24px;
+      background:#f8fafc;
+      padding:18px;
+      margin-bottom:16px;
+    }
+    .label{
+      display:block;
+      font-size:18px;
+      font-weight:700;
+      color:#475569;
+      margin-bottom:10px;
+    }
+    input,textarea{
+      width:100%;
+      border-radius:22px;
+      border:1px solid #cbd5e1;
+      padding:18px;
+      font-size:20px;
+      color:#1f2937;
+      outline:none;
+      font-family:inherit;
+      background:#fff;
+    }
+    textarea{
+      min-height:120px;
+      line-height:1.9;
+      resize:vertical;
+    }
+    .section-title{
+      font-size:20px;
+      font-weight:700;
+      color:var(--blue);
+      margin-bottom:10px;
+    }
+    .tool-row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-bottom:12px;
+    }
+    .btn{
+      border:none;
+      border-radius:24px;
+      padding:16px;
+      font-size:19px;
+      font-weight:700;
+      color:#fff;
+      cursor:pointer;
+      box-shadow:0 10px 22px rgba(0,0,0,.14);
+      font-family:inherit;
+    }
+    .btn:active,.small-btn:active,.color-btn:active,.sticker-btn:active,.sticker-control:active{transform:scale(.98)}
+    .small-btn{
+      border:none;
+      border-radius:18px;
+      padding:14px;
+      font-size:16px;
+      font-weight:700;
+      color:#fff;
+      cursor:pointer;
+      font-family:inherit;
+    }
+    .colors{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-bottom:14px;
+    }
+    .color-btn{
+      width:44px;height:44px;border-radius:50%;
+      border:4px solid #fff;
+      cursor:pointer;
+      box-shadow:0 4px 10px rgba(0,0,0,.1);
+    }
+    .color-btn.active{border-color:var(--dark)}
+    .stickers{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin:14px 0;
+    }
+    .sticker-btn{
+      border:1px solid #E2E8F0;
+      background:#f8fafc;
+      border-radius:18px;
+      padding:10px 12px;
+      font-size:30px;
+      cursor:pointer;
+      line-height:1;
+    }
+    .canvas-wrap{
+      overflow:hidden;
+      border-radius:26px;
+      border:4px solid #E2E8F0;
+      background:#fff;
+      margin-top:8px;
+      position:relative;
+      height:380px;
+    }
+    canvas{
+      display:block;
+      width:100%;
+      height:100%;
+      touch-action:none;
+      background:#fff;
+      position:absolute;
+      inset:0;
+      z-index:1;
+    }
+    .sticker-item{
+      position:absolute;
+      transform:translate(-50%,-50%);
+      line-height:1;
+      z-index:5;
+      touch-action:none;
+      user-select:none;
+      cursor:move;
+    }
+    .sticker-item.selected{
+      filter:drop-shadow(0 0 8px rgba(0,0,0,0.28));
+    }
+    .hint{
+      font-size:15px;
+      line-height:1.8;
+      color:#475569;
+    }
+    .save-note{
+      margin-bottom:16px;
+      border-radius:18px;
+      background:#f8fafc;
+      padding:14px;
+      text-align:center;
+      font-size:16px;
+      font-weight:700;
+      color:#475569;
+    }
+    .sticker-toolbar{
+      margin-bottom:12px;
+      border-radius:18px;
+      background:#f8fafc;
+      padding:12px;
+      color:#475569;
+      font-size:14px;
+      line-height:1.7;
+    }
+    .sticker-toolbar .title{
+      font-weight:700;
+      margin-bottom:8px;
+      color:#1E3A8A;
+    }
+    .sticker-toolbar .controls{
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:8px;
+      margin-top:8px;
+    }
+    .sticker-control{
+      border:none;
+      border-radius:16px;
+      padding:10px 8px;
+      font-size:14px;
+      font-weight:700;
+      color:#fff;
+      cursor:pointer;
+      font-family:inherit;
+    }
+    .footer{
+      border-radius:28px;
+      background:rgba(255,255,255,.12);
+      backdrop-filter:blur(10px);
+      padding:18px;
+      text-align:center;
+      font-size:16px;
+      line-height:1.8;
+      color:rgba(255,255,255,.94);
+    }
+    @media (max-width:480px){
+      .app{padding:12px}
+      h1{font-size:1.9rem}
+      .header-text,.footer,.hint{font-size:17px}
+      .tool-row{grid-template-columns:1fr}
+      .btn{font-size:18px}
+      input,textarea{font-size:18px}
+      .sticker-btn{font-size:26px}
+      .canvas-wrap{height:320px}
+      .sticker-toolbar .controls{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="glass">
+      <div class="header-top">
+        <div>
+          <div class="badge">🎨 אפליקציה משפחתית בחירום</div>
+          <h1>ציור משפחתי</h1>
+          <div class="header-text">כל אחד מוסיף משהו קטן: קו, צבע, בית, לב, דמות, שמיים או זיכרון טוב. יחד בונים תמונה משפחתית שמחזיקה את כולם.</div>
+        </div>
+        <div class="hero">🖍️</div>
+      </div>
+    </header>
+
+    <main class="main-panel">
+      <div class="card">
+        <label class="label">כותרת לציור</label>
+        <input id="familyTitle" value="הציור המשפחתי שלנו" />
+      </div>
+
+      <div class="soft-card">
+        <div class="section-title">איך משחקים יחד?</div>
+        <div class="hint">כל בן משפחה מוסיף בתורו פרט קטן אחד. לא צריך לצייר יפה. הרעיון הוא שכל אחד משאיר סימן משלו בתוך תמונה משותפת.</div>
+      </div>
+
+      <div class="card">
+        <label class="label">הנחיה משפחתית</label>
+        <textarea id="turnPrompt">כל אחד מוסיף משהו קטן לתמונה: צבע, לב, בית, שמיים, מישהו מהמשפחה או זיכרון טוב.</textarea>
+      </div>
+
+      <div class="card">
+        <div class="section-title">כלי ציור</div>
+
+        <div class="colors" id="colors"></div>
+
+        <div class="tool-row">
+          <button class="small-btn" id="brushBtn" style="background:var(--pink)">🖌️ מברשת</button>
+          <button class="small-btn" id="eraserBtn" style="background:var(--blue)">🧽 מחק</button>
+        </div>
+
+        <div class="label" style="font-size:16px">עובי הקו: <span id="brushSizeLabel">6</span></div>
+        <input id="brushSize" type="range" min="2" max="18" value="6" style="width:100%;margin-bottom:14px" />
+
+        <div class="stickers" id="stickers"></div>
+
+        <div id="stickerToolbar"></div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="drawCanvas"></canvas>
+          <div id="stickersLayer"></div>
+        </div>
+      </div>
+
+      <div class="soft-card">
+        <div class="section-title" style="color:var(--pink)">רעיונות למה כל אחד יכול להוסיף</div>
+        <div class="hint">ילד אחד מוסיף שמש, מישהו אחר לב, אחד מצייר את הבית, מישהי מוסיפה שמיים, ואחרון כותב מילה טובה. כך יוצרים יחד תחושת "אנחנו" גם כשקשה.</div>
+      </div>
+
+      <div id="saveMsg"></div>
+
+      <div class="tool-row">
+        <button class="btn" id="clearBtn" style="background:var(--blue)">↺ ניקוי</button>
+        <button class="btn" id="saveBtn" style="background:var(--teal)">⬇️ שמירה לטלפון</button>
+      </div>
+    </main>
+
+    <footer class="footer">ציור משותף קטן יכול להפוך לרגע של נשימה, קרבה, דמיון ושייכות — במיוחד בזמן חירום.</footer>
+  </div>
+
+  <script>
+    const colors = ["#0F766E","#9D174D","#1E3A8A","#A16207","#F97316","#7C3AED","#111827","#FFFFFF"];
+    const stickers = ["❤️","🏠","🌈","☀️","⭐","👨‍👩‍👧‍👦","🫶","🌻","🕊️","🎈"];
+
+    const canvas = document.getElementById("drawCanvas");
+    const wrap = document.getElementById("canvasWrap");
+    const colorsEl = document.getElementById("colors");
+    const stickersEl = document.getElementById("stickers");
+    const stickersLayer = document.getElementById("stickersLayer");
+    const stickerToolbar = document.getElementById("stickerToolbar");
+    const brushBtn = document.getElementById("brushBtn");
+    const eraserBtn = document.getElementById("eraserBtn");
+    const brushSizeInput = document.getElementById("brushSize");
+    const brushSizeLabel = document.getElementById("brushSizeLabel");
+    const clearBtn = document.getElementById("clearBtn");
+    const saveBtn = document.getElementById("saveBtn");
+    const saveMsg = document.getElementById("saveMsg");
+
+    let tool = "brush";
+    let brushColor = colors[0];
+    let brushSize = 6;
+    let drawing = false;
+    let lastPoint = null;
+    let drawingDataUrl = null;
+    let nextStickerId = 1;
+    let stickerItems = [];
+    let selectedStickerId = null;
+
+    function setSaveMsg(text){
+      saveMsg.innerHTML = text ? '<div class="save-note">' + text + '</div>' : '';
+    }
+
+    function renderColors(){
+      colorsEl.innerHTML = colors.map(c =>
+        '<button class="color-btn ' + ((brushColor === c && tool === "brush") ? 'active' : '') + '" style="background:' + c + '" data-color="' + c + '"></button>'
+      ).join('');
+      [...colorsEl.querySelectorAll('.color-btn')].forEach(btn => {
+        btn.addEventListener('click', () => {
+          brushColor = btn.dataset.color;
+          tool = "brush";
+          updateToolButtons();
+          renderColors();
+        });
+      });
+    }
+
+    function renderStickers(){
+      stickersEl.innerHTML = stickers.map(s =>
+        '<button class="sticker-btn" data-sticker="' + s + '">' + s + '</button>'
+      ).join('');
+      [...stickersEl.querySelectorAll('.sticker-btn')].forEach(btn => {
+        btn.addEventListener('click', () => addSticker(btn.dataset.sticker));
+      });
+    }
+
+    function renderStickerToolbar(){
+      const selected = stickerItems.find(s => s.id === selectedStickerId);
+      if(!selected){
+        stickerToolbar.innerHTML = '';
+        return;
+      }
+      stickerToolbar.innerHTML = `
+        <div class="sticker-toolbar">
+          <div class="title">סטיקר נבחר: ${selected.emoji}</div>
+          <div>אפשר לגרור את הסטיקר למקום אחר על הציור.</div>
+          <div class="controls">
+            <button class="sticker-control" style="background:#1E3A8A" id="smallerSticker">להקטין</button>
+            <button class="sticker-control" style="background:#9D174D" id="biggerSticker">להגדיל</button>
+            <button class="sticker-control" style="background:#334155" id="removeSticker">להסיר</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('smallerSticker').addEventListener('click', () => resizeSticker(selected.id, -8));
+      document.getElementById('biggerSticker').addEventListener('click', () => resizeSticker(selected.id, 8));
+      document.getElementById('removeSticker').addEventListener('click', () => removeSticker(selected.id));
+    }
+
+    function renderStickerLayer(){
+      stickersLayer.innerHTML = stickerItems.map(item => `
+        <div
+          class="sticker-item ${selectedStickerId === item.id ? 'selected' : ''}"
+          data-id="${item.id}"
+          style="left:${item.x}px;top:${item.y}px;font-size:${item.size}px;"
+        >${item.emoji}</div>
+      `).join('');
+
+      [...stickersLayer.querySelectorAll('.sticker-item')].forEach(el => {
+        const id = Number(el.dataset.id);
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectedStickerId = id;
+          renderStickerToolbar();
+          renderStickerLayer();
+        });
+
+        const startDrag = (clientX, clientY) => {
+          const item = stickerItems.find(s => s.id === id);
+          if(!item) return;
+          selectedStickerId = id;
+          renderStickerToolbar();
+          renderStickerLayer();
+          const originX = item.x;
+          const originY = item.y;
+          const startX = clientX;
+          const startY = clientY;
+
+          const onMoveMouse = (moveEvent) => {
+            updateStickerPosition(id, originX + (moveEvent.clientX - startX), originY + (moveEvent.clientY - startY));
+          };
+          const onUpMouse = () => {
+            window.removeEventListener('mousemove', onMoveMouse);
+            window.removeEventListener('mouseup', onUpMouse);
+          };
+          const onMoveTouch = (moveEvent) => {
+            if(!moveEvent.touches[0]) return;
+            updateStickerPosition(id, originX + (moveEvent.touches[0].clientX - startX), originY + (moveEvent.touches[0].clientY - startY));
+          };
+          const onEndTouch = () => {
+            window.removeEventListener('touchmove', onMoveTouch);
+            window.removeEventListener('touchend', onEndTouch);
+          };
+
+          window.addEventListener('mousemove', onMoveMouse);
+          window.addEventListener('mouseup', onUpMouse);
+          window.addEventListener('touchmove', onMoveTouch, { passive:false });
+          window.addEventListener('touchend', onEndTouch);
+        };
+
+        el.addEventListener('mousedown', (e) => {
+          e.stopPropagation();
+          startDrag(e.clientX, e.clientY);
+        });
+        el.addEventListener('touchstart', (e) => {
+          e.stopPropagation();
+          if(e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive:true });
+      });
+    }
+
+    function updateToolButtons(){
+      brushBtn.style.background = tool === "brush" ? "var(--pink)" : "var(--blue)";
+      eraserBtn.style.background = tool === "eraser" ? "var(--pink)" : "var(--blue)";
+    }
+
+    function resizeCanvas(){
+      const previous = document.createElement("canvas");
+      previous.width = canvas.width || 0;
+      previous.height = canvas.height || 0;
+      const previousCtx = previous.getContext("2d");
+      if(previousCtx && canvas.width && canvas.height){
+        previousCtx.drawImage(canvas, 0, 0);
+      }
+
+      const width = Math.max(Math.floor(wrap.clientWidth), 280);
+      const height = window.innerWidth <= 480 ? 320 : 380;
+      const dpr = Math.max(window.devicePixelRatio || 1, 1);
+
+      canvas.style.width = width + "px";
+      canvas.style.height = height + "px";
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+
+      const ctx = canvas.getContext("2d");
+      if(!ctx) return;
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.scale(dpr,dpr);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0,0,width,height);
+
+      if(previous.width > 0 && previous.height > 0){
+        ctx.drawImage(previous, 0, 0, previous.width, previous.height, 0, 0, width, height);
+      } else if(drawingDataUrl){
+        restoreDrawing();
+      } else {
+        drawingDataUrl = canvas.toDataURL("image/png");
+      }
+
+      stickerItems = stickerItems.map(item => ({
+        ...item,
+        x: Math.max(20, Math.min(width - 20, item.x)),
+        y: Math.max(20, Math.min(height - 20, item.y))
+      }));
+      renderStickerLayer();
+    }
+
+    function restoreDrawing(){
+      if(!drawingDataUrl) return;
+      const ctx = canvas.getContext("2d");
+      if(!ctx) return;
+      const img = new Image();
+      img.onload = function(){
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0,0,parseFloat(canvas.style.width),parseFloat(canvas.style.height));
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height, 0, 0, parseFloat(canvas.style.width), parseFloat(canvas.style.height));
+      };
+      img.src = drawingDataUrl;
+    }
+
+    function getPoint(event){
+      const rect = canvas.getBoundingClientRect();
+      const touch = event.touches && event.touches[0];
+      const clientX = touch ? touch.clientX : event.clientX;
+      const clientY = touch ? touch.clientY : event.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function drawLine(from, to){
+      const ctx = canvas.getContext("2d");
+      if(!ctx) return;
+      ctx.beginPath();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = brushSize;
+      ctx.strokeStyle = tool === "eraser" ? "#FFFFFF" : brushColor;
+      ctx.moveTo(from.x, from.y);
+      ctx.lineTo(to.x, to.y);
+      ctx.stroke();
+    }
+
+    function startDrawing(event){
+      if(selectedStickerId !== null){
+        selectedStickerId = null;
+        renderStickerToolbar();
+        renderStickerLayer();
+      }
+      event.preventDefault();
+      drawing = true;
+      const point = getPoint(event);
+      lastPoint = point;
+      drawLine(point, point);
+    }
+
+    function moveDrawing(event){
+      if(!drawing || !lastPoint) return;
+      event.preventDefault();
+      const point = getPoint(event);
+      drawLine(lastPoint, point);
+      lastPoint = point;
+    }
+
+    function stopDrawing(){
+      drawing = false;
+      lastPoint = null;
+      drawingDataUrl = canvas.toDataURL("image/png");
+    }
+
+    function clearCanvas(){
+      const ctx = canvas.getContext("2d");
+      if(!ctx) return;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      drawingDataUrl = canvas.toDataURL("image/png");
+      stickerItems = [];
+      selectedStickerId = null;
+      renderStickerToolbar();
+      renderStickerLayer();
+    }
+
+    function addSticker(sticker){
+      const width = parseFloat(canvas.style.width || "300");
+      const height = parseFloat(canvas.style.height || "380");
+      const newSticker = {
+        id: nextStickerId++,
+        emoji: sticker,
+        x: Math.max(30, Math.min(width - 30, width / 2 + (Math.random() * 80 - 40))),
+        y: Math.max(40, Math.min(height - 40, height / 2 + (Math.random() * 80 - 40))),
+        size: 42
+      };
+      stickerItems.push(newSticker);
+      selectedStickerId = newSticker.id;
+      renderStickerToolbar();
+      renderStickerLayer();
+    }
+
+    function updateStickerPosition(id, x, y){
+      const width = parseFloat(canvas.style.width || "300");
+      const height = parseFloat(canvas.style.height || "380");
+      stickerItems = stickerItems.map(item => item.id === id ? {
+        ...item,
+        x: Math.max(20, Math.min(width - 20, x)),
+        y: Math.max(20, Math.min(height - 20, y))
+      } : item);
+      renderStickerLayer();
+    }
+
+    function resizeSticker(id, delta){
+      stickerItems = stickerItems.map(item => item.id === id ? {
+        ...item,
+        size: Math.max(24, Math.min(96, item.size + delta))
+      } : item);
+      renderStickerToolbar();
+      renderStickerLayer();
+    }
+
+    function removeSticker(id){
+      stickerItems = stickerItems.filter(item => item.id !== id);
+      if(selectedStickerId === id) selectedStickerId = null;
+      renderStickerToolbar();
+      renderStickerLayer();
+    }
+
+    function wrapText(ctx, text, maxWidth){
+      const words = text.split(" ");
+      const lines = [];
+      let current = "";
+      words.forEach(word => {
+        const test = current ? current + " " + word : word;
+        if(ctx.measureText(test).width > maxWidth && current){
+          lines.push(current);
+          current = word;
+        } else {
+          current = test;
+        }
+      });
+      if(current) lines.push(current);
+      return lines;
+    }
+
+    function saveToPhone(){
+      const exportCanvas = document.createElement("canvas");
+      exportCanvas.width = 1080;
+      exportCanvas.height = 1600;
+      const ctx = exportCanvas.getContext("2d");
+      if(!ctx) return;
+
+      const familyTitle = document.getElementById("familyTitle").value || "הציור המשפחתי שלנו";
+      const turnPrompt = document.getElementById("turnPrompt").value || "";
+
+      ctx.fillStyle = "#FFFDF7";
+      ctx.fillRect(0,0,exportCanvas.width,exportCanvas.height);
+
+      ctx.fillStyle = "#1E3A8A";
+      ctx.font = "bold 56px Arial";
+      ctx.textAlign = "right";
+      ctx.fillText(familyTitle, 980, 100);
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "34px Arial";
+      const promptLines = wrapText(ctx, turnPrompt, 900);
+      let y = 180;
+      promptLines.forEach(line => {
+        ctx.fillText(line, 980, y);
+        y += 48;
+      });
+
+      ctx.drawImage(canvas, 90, 300, 900, 980);
+
+      const scaleX = 900 / parseFloat(canvas.style.width || "300");
+      const scaleY = 980 / parseFloat(canvas.style.height || "380");
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      stickerItems.forEach(item => {
+        ctx.font = Math.round(item.size * scaleX) + "px Arial";
+        ctx.fillText(item.emoji, 90 + item.x * scaleX, 300 + item.y * scaleY);
+      });
+
+      ctx.fillStyle = "#9D174D";
+      ctx.font = "28px Arial";
+      ctx.textAlign = "right";
+      ctx.fillText("ציור משפחתי בחירום", 980, 1500);
+
+      const dataURL = exportCanvas.toDataURL("image/png");
+      const popup = window.open("", "_blank");
+      if(popup){
+        popup.document.write('<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>שמירת הציור</title><style>body{margin:0;background:#0f172a;color:#fff;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;text-align:center}.wrap{max-width:720px;width:100%}img{max-width:100%;border-radius:18px;box-shadow:0 10px 30px rgba(255,255,255,.12)}p{font-size:22px;line-height:1.8}.download{display:inline-block;margin-top:18px;background:#0F766E;color:#fff;text-decoration:none;padding:14px 22px;border-radius:14px;font-weight:700}</style></head><body><div class="wrap"><img src="' + dataURL + '" alt="הציור המשפחתי" /><p>בטלפון: לחצו לחיצה ארוכה על התמונה כדי לשמור.</p><a class="download" href="' + dataURL + '" download="family-drawing.png">הורדת התמונה</a></div></body></html>');
+        popup.document.close();
+        setSaveMsg("הציור נפתח לשמירה");
+      } else {
+        window.location.href = dataURL;
+        setSaveMsg("נפתחה תמונה לשמירה");
+      }
+      setTimeout(() => setSaveMsg(""), 2200);
+    }
+
+    brushBtn.addEventListener("click", () => {
+      tool = "brush";
+      updateToolButtons();
+      renderColors();
+    });
+    eraserBtn.addEventListener("click", () => {
+      tool = "eraser";
+      updateToolButtons();
+      renderColors();
+    });
+    brushSizeInput.addEventListener("input", (e) => {
+      brushSize = Number(e.target.value);
+      brushSizeLabel.textContent = String(brushSize);
+    });
+    clearBtn.addEventListener("click", clearCanvas);
+    saveBtn.addEventListener("click", saveToPhone);
+
+    canvas.addEventListener("mousedown", startDrawing);
+    canvas.addEventListener("mousemove", moveDrawing);
+    canvas.addEventListener("mouseup", stopDrawing);
+    canvas.addEventListener("mouseleave", stopDrawing);
+    canvas.addEventListener("touchstart", startDrawing, {passive:false});
+    canvas.addEventListener("touchmove", moveDrawing, {passive:false});
+    canvas.addEventListener("touchend", stopDrawing);
+
+    wrap.addEventListener("click", () => {
+      selectedStickerId = null;
+      renderStickerToolbar();
+      renderStickerLayer();
+    });
+
+    window.addEventListener("resize", resizeCanvas);
+
+    renderColors();
+    renderStickers();
+    updateToolButtons();
+    resizeCanvas();
+    renderStickerToolbar();
+    renderStickerLayer();
+  </script>
+</body>
+</html>
